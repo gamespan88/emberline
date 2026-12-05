@@ -4,8 +4,6 @@
 // scan = the Long Lens card landing at Kiln, belt = the asteroid gap run
 // after Tallow is lost, end = the win panel over the flight home.
 
-import { worldById } from './worlds.js';
-
 function markFound(state, id, t, text) {
   const w = state.worlds.find((x) => x.id === id);
   w.found = true;

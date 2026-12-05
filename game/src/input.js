@@ -28,5 +28,6 @@ export function makeInput() {
   }
   window.addEventListener('keydown', down);
   window.addEventListener('keyup', up);
+  window.addEventListener('blur', () => { keys.clear(); sync(); });
   return input;
 }

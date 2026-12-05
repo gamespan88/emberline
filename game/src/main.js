@@ -56,7 +56,13 @@ function step(state, input, dt) {
   if (found) {
     state.cardPayload = found;
     state.cardUntil = state.time + 3.5;
+    state.flash = 1; // the discovery lands with a flash (render.js paints it)
   }
+  if (state.ship.menderSpent && !state.menderLogged) {
+    state.menderLogged = true;
+    state.log.unshift({ t: state.time, world: 'LANTERN', kind: 'sys', text: 'MENDER SPOOL — one wound, forgiven. Hull restored.' });
+  }
+  state.flash = Math.max(0, (state.flash || 0) - dt * 2.4);
   const front = stepFront(state, dt);
   // The Dimming takes worlds.
   for (const w of state.worlds) {

@@ -304,4 +304,8 @@ export function paint(ctx, state) {
     ctx.fillStyle = `rgba(255,60,30,${Math.min(0.22, state.shake * 0.02)})`;
     ctx.fillRect(0, 0, VIEW_W, VIEW_H);
   }
+  if (state.flash > 0) {
+    ctx.fillStyle = `rgba(190,255,244,${state.flash * 0.28})`;
+    ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  }
 }

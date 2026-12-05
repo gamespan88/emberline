@@ -4,7 +4,7 @@
 // Lantern Wick slows it, the slowdown starts from where the front already
 // is — the dark never jumps backwards.
 
-import { DIMMING } from './config.js';
+import { DIMMING, HULL } from './config.js';
 
 export function frontSpeed(state) {
   return state.ship.fitted.has('wick') ? DIMMING.speedWick : DIMMING.speed;
@@ -23,7 +23,7 @@ export function secondsLeft(state) {
 // gradient or beyond the front, nothing in clear space.
 export function edgeRate(ship, x, front) {
   if (x > front + DIMMING.bandWidth) return 0;
-  return ship.fitted.has('veil') ? 2.5 : 5;
+  return ship.fitted.has('veil') ? HULL.dimmingEdgeRateVeil : HULL.dimmingEdgeRate;
 }
 
 export function isSwallowed(x, front) {
