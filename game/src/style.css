@@ -1,0 +1,127 @@
+/* style.css — the survey console: dark glass, amber trim, monospace type.
+   The canvas flies the ship; this dresses the instruments around her. */
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { background: #04070c; }
+body {
+  font-family: ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace;
+  color: #dcecf5;
+  overflow: hidden;
+}
+#stage { position: relative; width: 1280px; height: 720px; margin: 0 auto; }
+canvas#sky { display: block; }
+
+/* --- top readout bar --- */
+#topbar {
+  position: absolute; top: 0; left: 0; right: 0; height: 58px;
+  display: flex; gap: 8px; padding: 8px 10px;
+  background: rgba(7, 12, 17, 0.88);
+  border-bottom: 1px solid rgba(255, 179, 71, 0.55);
+}
+.box {
+  border: 1px solid rgba(255, 179, 71, 0.4);
+  background: rgba(10, 16, 22, 0.8);
+  padding: 4px 10px; min-width: 128px;
+  display: flex; flex-direction: column; justify-content: center;
+}
+.box label { font-size: 9px; letter-spacing: 0.14em; color: #93a9b8; }
+.box b { font-size: 15px; color: #ffe2ae; }
+.box .big { font-size: 19px; }
+.box .bar { height: 8px; background: #1b2833; margin: 3px 0; width: 128px; }
+.box .bar i { display: block; height: 100%; background: #ffc966; transition: width 0.2s; }
+#box-hull .bar i { background: #57d7c4; }
+#box-cores .cores { font-size: 17px; letter-spacing: 0.3em; color: #43545f; }
+#box-cores .cores .on { color: #ffb347; text-shadow: 0 0 9px rgba(255, 179, 71, 0.8); }
+#box-cores { flex-direction: row; align-items: center; gap: 10px; }
+#box-finds .score { font-size: 11px; color: #8fd8ff; }
+#box-dim { min-width: 218px; }
+#box-dim .strip { height: 4px; background: #2a1214; margin-top: 3px; }
+#box-dim .strip i { display: block; height: 100%; background: #ff5340; }
+#box-art { flex: 1; }
+#box-art .slots { display: flex; gap: 5px; flex-wrap: wrap; }
+.slot {
+  font-size: 9px; letter-spacing: 0.08em; padding: 2.5px 6px;
+  border: 1px solid #2c3e4c; color: #54687a;
+}
+.slot.on { border-color: #57d7c4; color: #a9f2e6; background: rgba(87, 215, 196, 0.12); }
+.box.alarm { border-color: #ff5340; animation: blink 1s steps(2) infinite; }
+@keyframes blink { 50% { background: rgba(120, 16, 20, 0.55); } }
+body.frozen .box.alarm { animation: none; }
+
+/* --- survey log --- */
+#log {
+  position: absolute; left: 10px; bottom: 26px; width: 372px;
+  background: rgba(7, 12, 17, 0.86);
+  border: 1px solid rgba(255, 179, 71, 0.4);
+  padding: 7px 10px 8px;
+}
+#log h3, #mapbox h3 { font-size: 10px; letter-spacing: 0.16em; color: #ffb347; margin-bottom: 5px; }
+#log ul { list-style: none; }
+#log li { font-size: 11px; line-height: 1.5; color: #c8dae6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#log li .lt { color: #6e8598; }
+#log li b { color: #f2f7fa; }
+#log li.k-fuel { color: #ffd9a0; }
+#log li.k-art { color: #a9f2e6; }
+#log li.k-lore { color: #d3b8ff; }
+#log li.k-core { color: #ffcf6e; }
+#log li.k-lost { color: #ff7a6e; }
+
+/* --- minimap --- */
+#mapbox {
+  position: absolute; right: 10px; bottom: 26px;
+  background: rgba(7, 12, 17, 0.86);
+  border: 1px solid rgba(255, 179, 71, 0.4);
+  padding: 7px 8px 6px;
+}
+#minimap { display: block; width: 220px; height: 124px; }
+
+/* --- title / controls strip --- */
+#titlebar {
+  position: absolute; left: 0; right: 0; bottom: 4px; text-align: center;
+  font-size: 11px; letter-spacing: 0.06em; color: #7e97a8;
+}
+#titlebar::first-letter { color: #ffb347; }
+
+/* --- discovery card --- */
+#card { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); width: 560px; pointer-events: none; }
+#card .card {
+  background: rgba(8, 13, 19, 0.95);
+  border: 1px solid #ffb347; border-top-width: 4px;
+  padding: 12px 18px 13px;
+  box-shadow: 0 10px 44px rgba(0, 0, 0, 0.65);
+  animation: drop 0.3s ease-out;
+}
+@keyframes drop { from { transform: translateY(-42px); opacity: 0; } }
+body.frozen #card .card { animation: none; }
+#card .card.k-art { border-color: #57d7c4; }
+#card .card.k-lore { border-color: #b79aff; }
+#card .card.k-core { border-color: #ffd24d; box-shadow: 0 0 34px rgba(255, 190, 60, 0.35); }
+.card-top { display: flex; justify-content: space-between; font-size: 11px; letter-spacing: 0.12em; color: #ffb347; }
+.k-art .card-top { color: #57d7c4; }
+.k-lore .card-top { color: #b79aff; }
+.k-core .card-top { color: #ffd24d; }
+#card h2 { font-size: 27px; letter-spacing: 0.04em; color: #fff6e6; margin: 5px 0 4px; }
+#card p { font-size: 13.5px; line-height: 1.45; color: #c8dae6; }
+#card .effect { margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255, 255, 255, 0.16); font-size: 13px; font-weight: 700; color: #a9f2e6; }
+#card .effect .gain { color: #ffd9a0; float: right; }
+#card .core-line { margin-top: 5px; font-size: 11.5px; letter-spacing: 0.1em; color: #ffd24d; }
+
+/* --- end panel --- */
+#endpanel { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(2, 4, 7, 0.45); }
+#endpanel.show { display: flex; }
+.endpanel {
+  width: 620px; background: rgba(7, 12, 17, 0.96);
+  border: 1px solid #ffb347; padding: 22px 30px 18px; text-align: center;
+  box-shadow: 0 14px 60px rgba(0, 0, 0, 0.7);
+}
+.endpanel.lost { border-color: #ff5340; }
+.endpanel h1 { font-size: 24px; letter-spacing: 0.05em; color: #ffe2ae; }
+.endpanel.lost h1 { color: #ff9a8a; }
+.endpanel .cores-row { font-size: 24px; letter-spacing: 0.4em; color: #43545f; margin: 8px 0 4px; }
+.endpanel .cores-row .on { color: #ffb347; text-shadow: 0 0 10px rgba(255, 179, 71, 0.85); }
+.endpanel table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
+.endpanel td { padding: 4.5px 4px; text-align: left; color: #c8dae6; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.endpanel td:last-child { text-align: right; color: #fff2d8; }
+.endpanel tr.total td { font-size: 17px; font-weight: 700; color: #ffd24d; border-bottom: none; padding-top: 9px; }
+.endpanel .epitaph { margin-top: 10px; font-size: 13px; color: #9fb6c6; }
+.endpanel .again { margin-top: 12px; font-size: 13px; letter-spacing: 0.14em; color: #ffb347; }
