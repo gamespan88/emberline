@@ -5,7 +5,7 @@
 import { BEACON, WORLDS } from './worlds.js';
 import { makeShip, stepShip, fireGlide, damage, speedOf } from './ship.js';
 import { makeBelt, stepBelt, collideBelt } from './belt.js';
-import { makeStars, cameraFor, paint } from './render.js';
+import { makeStars, makeNebulae, cameraFor, paint } from './render.js';
 import { stepScan } from './scan.js';
 import { stepFront, edgeRate, isSwallowed } from './dimming.js';
 import { buildHud, paintHud } from './hud.js';
@@ -27,6 +27,7 @@ export function newRun(runSeed) {
     worlds: WORLDS.map((w) => ({ ...w, found: false, lost: false })),
     belt: makeBelt(rng),
     stars: makeStars(rng),
+    nebulae: makeNebulae(rng),
     scan: { world: null, progress: 0 },
     log: [{ t: 0, world: 'BEACON', kind: 'sys', text: 'Launch from beacon. Asha dims.' }],
     finds: 0, cores: 0, score: 0,

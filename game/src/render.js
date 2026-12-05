@@ -16,6 +16,22 @@ export function makeStars(rng) {
   return stars;
 }
 
+// Faint nebula washes in an ember-and-teal palette, seeded with the run, so
+// the void has depth and every frame a dominant hue.
+const NEBULA_TINTS = ['255,140,60', '40,180,190', '150,90,220', '255,90,80', '60,120,255'];
+export function makeNebulae(rng) {
+  const blobs = [];
+  for (let i = 0; i < 14; i++) {
+    blobs.push({
+      x: rng() * WORLD_W, y: rng() * WORLD_H,
+      r: 260 + rng() * 340,
+      tint: NEBULA_TINTS[i % NEBULA_TINTS.length],
+      a: 0.05 + rng() * 0.05,
+    });
+  }
+  return blobs;
+}
+
 export function cameraFor(ship) {
   const cx = Math.max(0, Math.min(WORLD_W - VIEW_W, ship.x - VIEW_W / 2));
   const cy = Math.max(0, Math.min(WORLD_H - VIEW_H, ship.y - VIEW_H / 2));
@@ -109,15 +125,21 @@ function paintRock(ctx, rock, cam) {
   ctx.beginPath();
   ctx.arc(rock.r * 0.25, rock.r * 0.2, rock.r * 0.28, 0, Math.PI * 2);
   ctx.fill();
+  // Rim light on the sun-facing edge, so the rock reads as a rock.
+  ctx.strokeStyle = 'rgba(238,205,160,0.55)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(-rock.r * 0.12, -rock.r * 0.12, rock.r * 0.8, Math.PI * 0.85, Math.PI * 1.65);
+  ctx.stroke();
   ctx.restore();
 }
 
 function paintShip(ctx, ship, cam, t) {
   const x = ship.x - cam.x;
   const y = ship.y - cam.y;
-  // Drift trail.
+  // Drift trail: a fading ribbon plus ember motes, so speed reads at a glance.
   if (ship.trail.length > 2) {
-    ctx.strokeStyle = 'rgba(140,220,255,0.35)';
+    ctx.strokeStyle = 'rgba(140,220,255,0.30)';
     ctx.lineWidth = 2;
     ctx.beginPath();
     ship.trail.forEach((p, i) => {
@@ -126,19 +148,35 @@ function paintShip(ctx, ship, cam, t) {
       else ctx.lineTo(px, py);
     });
     ctx.stroke();
+    ship.trail.forEach((p, i) => {
+      if (i % 2) return;
+      const k = 1 - i / ship.trail.length;
+      ctx.fillStyle = `rgba(255,178,84,${(0.4 * k).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.arc(p.x - cam.x, p.y - cam.y, 0.8 + 2.6 * k, 0, Math.PI * 2);
+      ctx.fill();
+    });
   }
   ctx.save();
   ctx.translate(x, y);
-  ctx.scale(1.3, 1.3);
+  ctx.scale(1.55, 1.55);
   // Prow lamp cone.
   const cone = ctx.createRadialGradient(0, 0, 4, 0, 0, 120);
-  cone.addColorStop(0, 'rgba(255,214,140,0.20)');
+  cone.addColorStop(0, 'rgba(255,214,140,0.12)');
   cone.addColorStop(1, 'rgba(255,214,140,0)');
   ctx.fillStyle = cone;
   ctx.beginPath();
   ctx.arc(0, 0, 120, 0, Math.PI * 2);
   ctx.fill();
   ctx.rotate(ship.angle);
+  // Engine bloom behind the flame.
+  if (ship.thrusting) {
+    const bloom = ctx.createRadialGradient(-12, 0, 2, -12, 0, 34);
+    bloom.addColorStop(0, 'rgba(255,160,60,0.35)');
+    bloom.addColorStop(1, 'rgba(255,160,60,0)');
+    ctx.fillStyle = bloom;
+    ctx.fillRect(-46, -34, 68, 68);
+  }
   // Thrust flame, behind the hull.
   if (ship.thrusting) {
     const len = 26 + Math.sin(t * 41) * 5 + Math.hypot(ship.thrustVec.x, ship.thrustVec.y) * 0.12;
@@ -154,10 +192,27 @@ function paintShip(ctx, ship, cam, t) {
     ctx.closePath();
     ctx.fill();
   }
-  // The cutter herself: a dart hull with a lantern prow.
-  ctx.fillStyle = '#dfe9f2';
+  // Swept wings behind the hull — a silhouette you know at thumbnail size.
+  ctx.fillStyle = '#9fb6c6';
   ctx.strokeStyle = '#7e97a8';
-  ctx.lineWidth = 1.5;
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  ctx.moveTo(2, -4);
+  ctx.lineTo(-13, -15);
+  ctx.lineTo(-15, -13);
+  ctx.lineTo(-7, -3);
+  ctx.closePath();
+  ctx.moveTo(2, 4);
+  ctx.lineTo(-13, 15);
+  ctx.lineTo(-15, 13);
+  ctx.lineTo(-7, 3);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+  // The cutter herself: a dart hull with a lantern prow.
+  ctx.fillStyle = '#eef6fb';
+  ctx.strokeStyle = '#42586a';
+  ctx.lineWidth = 2;
   ctx.beginPath();
   ctx.moveTo(17, 0);
   ctx.lineTo(-4, -9);
@@ -249,6 +304,17 @@ export function paint(ctx, state) {
   const front = state.frontX;
   ctx.fillStyle = '#04070c';
   ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+  // Nebula washes under everything.
+  for (const b of state.nebulae || []) {
+    const x = b.x - cam.x, y = b.y - cam.y;
+    if (x + b.r < 0 || y + b.r < 0 || x - b.r > VIEW_W || y - b.r > VIEW_H) continue;
+    if (b.x + b.r < front) continue;
+    const g = ctx.createRadialGradient(x, y, 0, x, y, b.r);
+    g.addColorStop(0, `rgba(${b.tint},${b.a})`);
+    g.addColorStop(1, `rgba(${b.tint},0)`);
+    ctx.fillStyle = g;
+    ctx.fillRect(x - b.r, y - b.r, b.r * 2, b.r * 2);
+  }
   // Stars.
   for (const s of state.stars) {
     const x = s.x - cam.x, y = s.y - cam.y;

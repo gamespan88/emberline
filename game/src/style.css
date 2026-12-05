@@ -24,13 +24,13 @@ canvas#sky { display: block; }
   padding: 4px 10px; min-width: 128px;
   display: flex; flex-direction: column; justify-content: center;
 }
-.box label { font-size: 9px; letter-spacing: 0.14em; color: #93a9b8; }
+.box label { font-size: 11px; letter-spacing: 0.14em; color: #a9bfcd; }
 .box b { font-size: 15px; color: #ffe2ae; }
 .box .big { font-size: 19px; }
 .box .bar { height: 8px; background: #1b2833; margin: 3px 0; width: 128px; }
 .box .bar i { display: block; height: 100%; background: #ffc966; transition: width 0.2s; }
 #box-hull .bar i { background: #57d7c4; }
-#box-cores .cores { font-size: 17px; letter-spacing: 0.3em; color: #43545f; }
+#box-cores .cores { font-size: 20px; letter-spacing: 0.3em; color: #43545f; }
 #box-cores .cores .on { color: #ffb347; text-shadow: 0 0 9px rgba(255, 179, 71, 0.8); }
 #box-cores { flex-direction: row; align-items: center; gap: 10px; }
 #box-finds .score { font-size: 11px; color: #8fd8ff; }
@@ -53,11 +53,13 @@ body.frozen .box.alarm { animation: none; }
   position: absolute; left: 10px; bottom: 26px; width: 372px;
   background: rgba(7, 12, 17, 0.86);
   border: 1px solid rgba(255, 179, 71, 0.4);
+  border-left: 3px solid #ffb347;
+  box-shadow: 0 0 18px rgba(255, 179, 71, 0.08);
   padding: 7px 10px 8px;
 }
 #log h3, #mapbox h3 { font-size: 10px; letter-spacing: 0.16em; color: #ffb347; margin-bottom: 5px; }
 #log ul { list-style: none; }
-#log li { font-size: 11px; line-height: 1.5; color: #c8dae6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#log li { font-size: 12px; line-height: 1.5; color: #c8dae6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #log li .lt { color: #6e8598; }
 #log li b { color: #f2f7fa; }
 #log li.k-fuel { color: #ffd9a0; }
@@ -78,7 +80,7 @@ body.frozen .box.alarm { animation: none; }
 /* --- title / controls strip --- */
 #titlebar {
   position: absolute; left: 0; right: 0; bottom: 4px; text-align: center;
-  font-size: 11px; letter-spacing: 0.06em; color: #7e97a8;
+  font-size: 11.5px; letter-spacing: 0.06em; color: #9db4c4;
 }
 #titlebar::first-letter { color: #ffb347; }
 

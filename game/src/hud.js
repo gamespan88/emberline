@@ -91,6 +91,13 @@ function paintMinimap(mm, state) {
   const front = state.frontX;
   mm.fillStyle = 'rgba(120,8,14,0.5)';
   mm.fillRect(0, 0, Math.max(0, front * sx), H);
+  if (front > 0) {
+    mm.strokeStyle = 'rgba(255,84,60,0.9)';
+    mm.lineWidth = 1.6;
+    mm.beginPath();
+    mm.moveTo(front * sx, 0); mm.lineTo(front * sx, H);
+    mm.stroke();
+  }
   mm.fillStyle = 'rgba(150,150,150,0.3)';
   mm.fillRect(BELT.x0 * sx, 0, (BELT.x1 - BELT.x0) * sx, H);
   for (const w of state.worlds) {
@@ -104,9 +111,9 @@ function paintMinimap(mm, state) {
       mm.stroke();
       continue;
     }
-    mm.fillStyle = w.found ? '#3d5a68' : '#cfe6f2';
+    mm.fillStyle = w.found ? '#3d5a68' : w.tint;
     mm.beginPath();
-    mm.arc(x, y, 3.4, 0, Math.PI * 2);
+    mm.arc(x, y, 4.4, 0, Math.PI * 2);
     mm.fill();
     if (!w.found && state.mapRevealed) {
       mm.fillStyle = w.discovery.kind === 'core' ? '#ffb347' : '#8fd8ff';
@@ -120,16 +127,16 @@ function paintMinimap(mm, state) {
   mm.fillRect(-3.4, -3.4, 6.8, 6.8);
   mm.restore();
   const cam = state.camera;
-  mm.strokeStyle = 'rgba(220,240,250,0.4)';
-  mm.lineWidth = 1;
+  mm.strokeStyle = 'rgba(255,179,71,0.65)';
+  mm.lineWidth = 1.2;
   mm.strokeRect(cam.x * sx, cam.y * sy, 1280 * sx, 720 * sy);
   const s = state.ship;
-  mm.fillStyle = '#ffffff';
+  mm.fillStyle = '#ffb347';
   mm.save();
   mm.translate(s.x * sx, s.y * sy);
   mm.rotate(s.angle);
   mm.beginPath();
-  mm.moveTo(5, 0); mm.lineTo(-3.6, -3); mm.lineTo(-3.6, 3);
+  mm.moveTo(6.4, 0); mm.lineTo(-4.4, -3.8); mm.lineTo(-4.4, 3.8);
   mm.closePath();
   mm.fill();
   mm.restore();

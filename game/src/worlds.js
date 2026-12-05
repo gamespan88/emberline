@@ -6,7 +6,7 @@ export const BEACON = { x: 800, y: 900, ring: 120, name: 'HOME BEACON' };
 
 export const WORLDS = [
   {
-    id: 'tallow', name: 'TALLOW', type: 'ICE', band: 'near', x: 520, y: 1230, r: 46,
+    id: 'tallow', name: 'TALLOW', type: 'ICE', band: 'near', tint: '#9fd0f0', x: 520, y: 1230, r: 46,
     discovery: {
       kind: 'fuel', title: 'FROZEN TANK FARM', fuel: 35,
       body: 'A convoy froze mid-refuel here, its tanks still sweet. Take what the ice kept for us.',
@@ -14,7 +14,7 @@ export const WORLDS = [
     },
   },
   {
-    id: 'wick', name: 'WICK', type: 'ASH', band: 'near', x: 1180, y: 620, r: 40,
+    id: 'wick', name: 'WICK', type: 'ASH', band: 'near', tint: '#c89a6a', x: 1180, y: 620, r: 40,
     discovery: {
       kind: 'lore', title: "THE PILOT'S SLATE",
       body: "Scratched into basalt: a chart of every world's heart, drawn by someone who ran out of time. Their last line reads 'go far, go early.'",
@@ -22,7 +22,7 @@ export const WORLDS = [
     },
   },
   {
-    id: 'pell', name: 'PELL', type: 'DUNE', band: 'near', x: 1350, y: 1280, r: 52,
+    id: 'pell', name: 'PELL', type: 'DUNE', band: 'near', tint: '#eec27f', x: 1350, y: 1280, r: 52,
     discovery: {
       kind: 'artifact', artifactId: 'coldburn', title: 'COLD-BURN INJECTOR',
       body: "A salvage-rig's engine lies half-buried in the dune. Its injector still sips where yours gulps.",
@@ -30,7 +30,7 @@ export const WORLDS = [
     },
   },
   {
-    id: 'orrin', name: 'ORRIN', type: 'STORM', band: 'mid', x: 1800, y: 500, r: 60,
+    id: 'orrin', name: 'ORRIN', type: 'STORM', band: 'mid', tint: '#9a7fe0', x: 1800, y: 500, r: 60,
     discovery: {
       kind: 'artifact', artifactId: 'wick', title: 'LANTERN WICK',
       body: 'A beacon-lens, still lit, bolted into a hurricane. It holds a little of the light back.',
@@ -38,7 +38,7 @@ export const WORLDS = [
     },
   },
   {
-    id: 'kiln', name: 'KILN', type: 'LAVA', band: 'mid', x: 2000, y: 1150, r: 56,
+    id: 'kiln', name: 'KILN', type: 'LAVA', band: 'mid', tint: '#ff7a2f', x: 2000, y: 1150, r: 56,
     discovery: {
       kind: 'artifact', artifactId: 'lens', title: 'LONG LENS',
       body: 'A crystal cooled in a magma tube, ground clear as water. It sees twice as far as you can steer.',
@@ -46,7 +46,7 @@ export const WORLDS = [
     },
   },
   {
-    id: 'sable', name: 'SABLE', type: 'MOON', band: 'far', x: 2700, y: 1250, r: 38,
+    id: 'sable', name: 'SABLE', type: 'MOON', band: 'far', tint: '#c9c9d4', x: 2700, y: 1250, r: 38,
     discovery: {
       kind: 'artifact', artifactId: 'veil', title: 'CHAFF VEIL',
       body: "A hull-wrap cut from a dead scout's cloak. Rocks slide off it, and the dark bites softer.",
@@ -54,7 +54,7 @@ export const WORLDS = [
     },
   },
   {
-    id: 'vael', name: 'VAEL', type: 'CRYSTAL', band: 'far', x: 3000, y: 300, r: 54,
+    id: 'vael', name: 'VAEL', type: 'CRYSTAL', band: 'far', tint: '#5fd8e8', x: 3000, y: 300, r: 54,
     discovery: {
       kind: 'core', coreIndex: 1, artifactId: 'glide', title: 'EMBER CORE I + GLIDE CELL',
       body: 'The core hangs in the crystal like a held breath. Beside it, a cell of cold charge that remembers how to coast.',
@@ -62,7 +62,7 @@ export const WORLDS = [
     },
   },
   {
-    id: 'gloam', name: 'GLOAM', type: 'GAS GIANT', band: 'far', x: 2950, y: 900, r: 70,
+    id: 'gloam', name: 'GLOAM', type: 'GAS GIANT', band: 'far', tint: '#e87ab0', x: 2950, y: 900, r: 70,
     discovery: {
       kind: 'core', coreIndex: 2, artifactId: 'mender', title: 'EMBER CORE II + MENDER SPOOL',
       body: "The core pulses under a thousand miles of pink cloud, slow as a sleeper's heart. A repair-spool floats in its wake, still wound.",
@@ -70,7 +70,7 @@ export const WORLDS = [
     },
   },
   {
-    id: 'thessaly', name: 'THESSALY', type: 'RINGED', band: 'far', x: 3050, y: 1550, r: 50,
+    id: 'thessaly', name: 'THESSALY', type: 'RINGED', band: 'far', tint: '#5fd8a8', x: 3050, y: 1550, r: 50,
     discovery: {
       kind: 'core', coreIndex: 3, fuel: 30, title: 'EMBER CORE III + FUEL VEIN',
       body: 'The last core sits in the ring-dust like a coal in ash. The ring itself is frozen propellant, and it is yours.',
@@ -325,7 +325,37 @@ const PAINTERS = {
 export function paintWorld(ctx, w, t, found) {
   ctx.save();
   ctx.translate(w.x, w.y);
+  // A soft halo so the world sits in the dark like a place, not a sticker.
+  const halo = ctx.createRadialGradient(0, 0, w.r * 0.75, 0, 0, w.r * 1.5);
+  halo.addColorStop(0, w.tint + '30');
+  halo.addColorStop(1, w.tint + '00');
+  ctx.fillStyle = halo;
+  ctx.fillRect(-w.r * 1.5, -w.r * 1.5, w.r * 3, w.r * 3);
   PAINTERS[w.id](ctx, w, t);
+  // A lit rim on the sun-facing edge.
+  ctx.strokeStyle = w.tint + 'b3';
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.arc(0, 0, w.r - 1.5, Math.PI * 0.55, Math.PI * 1.45);
+  ctx.stroke();
+  // An unclaimed Ember Core burns at the heart of its world.
+  if (w.discovery.kind === 'core' && !found) {
+    const pulse = 0.7 + 0.3 * Math.sin(t * 3);
+    ctx.save();
+    ctx.shadowColor = '#ffd166';
+    ctx.shadowBlur = 16;
+    ctx.fillStyle = '#ffd166';
+    ctx.globalAlpha = pulse;
+    ctx.beginPath();
+    ctx.arc(0, 0, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+    ctx.strokeStyle = 'rgba(255,209,102,0.45)';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.arc(0, 0, 11 + 2 * Math.sin(t * 3), 0, Math.PI * 2);
+    ctx.stroke();
+  }
   if (found) {
     ctx.fillStyle = 'rgba(6,10,14,0.45)';
     ctx.beginPath();
