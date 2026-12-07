@@ -6,14 +6,25 @@
 import { WORLD_W, WORLD_H, VIEW_W, VIEW_H, DIMMING } from './config.js';
 import { BEACON, paintWorld } from './worlds.js';
 import { ringRadius } from './scan.js';
+import { paintCaches } from './caches.js';
 import { FIND_ICON } from './artifacts.js';
 
 export function makeStars(rng) {
   const stars = [];
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 840; i++) {
     stars.push({ x: rng() * WORLD_W, y: rng() * WORLD_H, r: rng() * 1.6 + 0.4, tw: rng() * 6.28, warm: rng() < 0.22 });
   }
   return stars;
+}
+
+// Dust motes: soft, slow-drifting flecks near the ship's scale, so empty
+// space reads as depth instead of void.
+export function makeDust(rng) {
+  const motes = [];
+  for (let i = 0; i < 240; i++) {
+    motes.push({ x: rng() * WORLD_W, y: rng() * WORLD_H, r: 1.2 + rng() * 2.2, tw: rng() * 6.28, warm: rng() < 0.5 });
+  }
+  return motes;
 }
 
 // Faint nebula washes in an ember-and-teal palette, seeded with the run, so
@@ -21,7 +32,7 @@ export function makeStars(rng) {
 const NEBULA_TINTS = ['255,140,60', '40,180,190', '150,90,220', '255,90,80', '60,120,255'];
 export function makeNebulae(rng) {
   const blobs = [];
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 18; i++) {
     blobs.push({
       x: rng() * WORLD_W, y: rng() * WORLD_H,
       r: 260 + rng() * 340,
@@ -245,9 +256,9 @@ function paintScanRing(ctx, state, w, cam, t) {
   const active = state.scan.world === w;
   ctx.save();
   ctx.translate(x, y);
-  ctx.strokeStyle = active ? 'rgba(120,240,230,0.9)' : 'rgba(190,220,235,0.4)';
+  ctx.strokeStyle = active ? 'rgba(120,240,230,0.95)' : 'rgba(190,220,235,0.55)';
   ctx.setLineDash([7, 7]);
-  ctx.lineWidth = active ? 2.5 : 1.5;
+  ctx.lineWidth = active ? 3 : 2;
   ctx.beginPath();
   ctx.arc(0, 0, rr, 0, Math.PI * 2);
   ctx.stroke();
@@ -326,6 +337,17 @@ export function paint(ctx, state) {
     ctx.arc(x, y, s.r, 0, Math.PI * 2);
     ctx.fill();
   }
+  // Dust motes.
+  for (const m of state.dust || []) {
+    const x = m.x - cam.x, y = m.y - cam.y;
+    if (x < -4 || y < -4 || x > VIEW_W + 4 || y > VIEW_H + 4) continue;
+    if (m.x < front) continue;
+    const tw = 0.35 + 0.3 * Math.sin(t * 0.9 + m.tw);
+    ctx.fillStyle = m.warm ? `rgba(255,190,120,${tw})` : `rgba(150,200,230,${tw})`;
+    ctx.beginPath();
+    ctx.arc(x, y, m.r, 0, Math.PI * 2);
+    ctx.fill();
+  }
   paintFront(ctx, cam, front, t);
   // Worlds + rings.
   for (const w of state.worlds) {
@@ -338,6 +360,7 @@ export function paint(ctx, state) {
   }
   paintBeacon(ctx, cam, t);
   for (const rock of state.belt) paintRock(ctx, rock, cam);
+  paintCaches(ctx, state, cam);
   const sp = paintShip(ctx, ship, cam, t);
   // Scan sweep ring while a scan is live.
   if (state.scan.world) {

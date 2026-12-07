@@ -1,8 +1,9 @@
-// shots.js — the frozen frames the screenshots are taken from. Each shot
-// hand-sets one honest mid-run moment (the same numbers a real run would
-// show at that time) and paints it once: cover = the long scan at Orrin,
-// scan = the Long Lens card landing at Kiln, belt = the asteroid gap run
-// after Tallow is lost, end = the win panel over the flight home.
+// demo.js — DEMO / ATTRACT states: a normal game feature that drops the
+// run into a real, reachable mid-run moment, and the game then plays on
+// from there. ?shot=chart opens the full chart; ?shot=scan lands the Long
+// Lens banner at Kiln; ?shot=belt threads the asteroid gap; ?shot=beacon
+// brings the cutter home with all three cores. Every number here is one a
+// real run shows at that time — the states are staged, the game is not.
 
 function markFound(state, id, t, text) {
   const w = state.worlds.find((x) => x.id === id);
@@ -34,15 +35,11 @@ function frontAt(t, wickAt) {
   return -600 + 4 * wickAt + 3.6 * (t - wickAt);
 }
 
-function baseRun(state) {
-  state.log = [{ t: 0, world: 'BEACON', kind: 'sys', text: 'Launch from beacon. Asha dims.' }];
-}
-
-export function applyShot(state, shot) {
+export function applyDemo(state, shot) {
   const ship = state.ship;
-  baseRun(state);
-  if (shot === 'cover') {
-    // t=2:18 — scanning Orrin, three near finds banked, fuel 58, score 600.
+  state.log = [{ t: 0, world: 'BEACON', kind: 'sys', text: 'Launch from beacon. Asha dims.' }];
+  if (shot === 'chart') {
+    // t=2:18 — three near finds banked, scanning Orrin, the chart open.
     state.time = 138;
     state.frontX = frontAt(138, null);
     markFound(state, 'tallow', 41, FOUND_TEXT.tallow);
@@ -59,8 +56,9 @@ export function applyShot(state, shot) {
     ];
     const orrin = state.worlds.find((w) => w.id === 'orrin');
     state.scan = { world: orrin, progress: 0.6 };
+    state.chartOpen = true;
   } else if (shot === 'scan') {
-    // t=3:05 — the Long Lens card lands at Kiln; five finds, score 1,000.
+    // t=3:05 — the Long Lens banner lands at Kiln; five finds, score 1,000.
     state.time = 185;
     state.frontX = frontAt(185, 152);
     markFound(state, 'tallow', 41, FOUND_TEXT.tallow);
@@ -76,7 +74,8 @@ export function applyShot(state, shot) {
       { x: 1996, y: 1280 }, { x: 1972, y: 1258 }, { x: 1948, y: 1238 }, { x: 1922, y: 1218 },
     ];
     state.cardPayload = { world: kiln, discovery: kiln.discovery, gained: 200 };
-    state.cardUntil = 1e9;
+    state.cardUntil = state.time + 4;
+    state.lastFind = 'KILN — LONG LENS';
   } else if (shot === 'belt') {
     // t=4:45 — threading the belt gap; Tallow is gone, hull clipped twice.
     state.time = 285;
@@ -85,7 +84,6 @@ export function applyShot(state, shot) {
     markFound(state, 'pell', 116, FOUND_TEXT.pell);
     markFound(state, 'orrin', 152, FOUND_TEXT.orrin);
     markFound(state, 'kiln', 184, FOUND_TEXT.kiln);
-    // In this run the pilot never went back for Tallow — the front took it.
     const tallow = state.worlds.find((w) => w.id === 'tallow');
     tallow.lost = true;
     state.log.unshift({ t: 280, world: 'TALLOW', kind: 'lost', text: 'LOST TO THE DIMMING' });
@@ -100,7 +98,8 @@ export function applyShot(state, shot) {
       { x: 2358, y: 900 }, { x: 2402, y: 905 },
     ];
     state.shake = 3;
-  } else if (shot === 'end') {
+    state.lastFind = 'KILN — LONG LENS';
+  } else if (shot === 'beacon') {
     // t=5:15 — all three cores aboard, under a minute of light left.
     state.time = 315;
     state.frontX = frontAt(315, 152);
@@ -117,5 +116,6 @@ export function applyShot(state, shot) {
       { x: 1120, y: 850 }, { x: 1078, y: 858 }, { x: 1032, y: 864 }, { x: 968, y: 872 },
     ];
     state.ending = 'win';
+    state.lastFind = 'THESSALY — EMBER CORE III + FUEL VEIN';
   }
 }

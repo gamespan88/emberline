@@ -327,14 +327,14 @@ export function paintWorld(ctx, w, t, found) {
   ctx.translate(w.x, w.y);
   // A soft halo so the world sits in the dark like a place, not a sticker.
   const halo = ctx.createRadialGradient(0, 0, w.r * 0.75, 0, 0, w.r * 1.5);
-  halo.addColorStop(0, w.tint + '30');
+  halo.addColorStop(0, w.tint + '4d');
   halo.addColorStop(1, w.tint + '00');
   ctx.fillStyle = halo;
   ctx.fillRect(-w.r * 1.5, -w.r * 1.5, w.r * 3, w.r * 3);
   PAINTERS[w.id](ctx, w, t);
   // A lit rim on the sun-facing edge.
-  ctx.strokeStyle = w.tint + 'b3';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = w.tint + 'dd';
+  ctx.lineWidth = 4;
   ctx.beginPath();
   ctx.arc(0, 0, w.r - 1.5, Math.PI * 0.55, Math.PI * 1.45);
   ctx.stroke();

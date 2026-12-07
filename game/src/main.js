@@ -1,18 +1,22 @@
 // main.js — the loop and the state machine: build a run, step the ship, the
-// scan, the belt and the Dimming, watch for the endings, and paint. Frozen
-// ?shot= states (shots.js) skip the loop and paint one exact frame instead.
+// scan, the belt, the caches and the Dimming, watch for the endings, and
+// paint. ?shot= states (demo.js) drop the run into a real mid-run moment
+// and the game then plays on from there.
 
 import { BEACON, WORLDS } from './worlds.js';
 import { makeShip, stepShip, fireGlide, damage, speedOf } from './ship.js';
 import { makeBelt, stepBelt, collideBelt } from './belt.js';
-import { makeStars, makeNebulae, cameraFor, paint } from './render.js';
+import { makeCaches, stepCaches } from './caches.js';
+import { makeStars, makeNebulae, makeDust, cameraFor, paint } from './render.js';
 import { stepScan } from './scan.js';
 import { stepFront, edgeRate, isSwallowed } from './dimming.js';
 import { buildHud, paintHud } from './hud.js';
-import { showCard, hideCard, showEnd } from './cards.js';
+import { showBanner, hideBanner, lastFindText } from './banner.js';
+import { buildChart, openChart, closeChart } from './chart.js';
+import { showEnd } from './cards.js';
 import { makeInput } from './input.js';
 import { mulberry32 } from './random.js';
-import { applyShot } from './shots.js';
+import { applyDemo } from './demo.js';
 
 const params = new URLSearchParams(location.search);
 const seed = Number(params.get('seed') || 7);
@@ -26,12 +30,16 @@ export function newRun(runSeed) {
     ship,
     worlds: WORLDS.map((w) => ({ ...w, found: false, lost: false })),
     belt: makeBelt(rng),
+    caches: makeCaches(),
     stars: makeStars(rng),
     nebulae: makeNebulae(rng),
+    dust: makeDust(rng),
     scan: { world: null, progress: 0 },
     log: [{ t: 0, world: 'BEACON', kind: 'sys', text: 'Launch from beacon. Asha dims.' }],
     finds: 0, cores: 0, score: 0,
     mapRevealed: false,
+    chartOpen: false,
+    lastFind: null,
     ending: null, endShown: false,
     beltGrace: 0, shake: 0, adriftFor: 0,
     frontX: -600, camera: { x: 0, y: 0 },
@@ -41,6 +49,7 @@ export function newRun(runSeed) {
 
 function step(state, input, dt) {
   if (state.ending) return;
+  if (state.chartOpen) return; // chart mode pauses the run
   state.time += dt;
   if (input.glidePressed) {
     if (fireGlide(state.ship)) {
@@ -53,10 +62,12 @@ function step(state, input, dt) {
   state.beltGrace = Math.max(0, state.beltGrace - dt);
   state.shake = Math.max(0, state.shake - dt * 14);
   collideBelt(state, dt);
+  stepCaches(state, dt);
   const found = stepScan(state, dt, speedOf(state.ship));
   if (found) {
     state.cardPayload = found;
-    state.cardUntil = state.time + 3.5;
+    state.cardUntil = state.time + 4; // the banner stays about four seconds
+    state.lastFind = lastFindText(found);
     state.flash = 1; // the discovery lands with a flash (render.js paints it)
   }
   if (state.ship.menderSpent && !state.menderLogged) {
@@ -100,19 +111,29 @@ function boot() {
   const hud = buildHud(document.getElementById('hud'));
   const cardRoot = document.getElementById('card');
   const endRoot = document.getElementById('endpanel');
+  const chart = buildChart(document.getElementById('chart'));
   let state = newRun(seed);
   const shot = params.get('shot');
   if (shot) {
-    document.body.classList.add('frozen');
-    applyShot(state, shot);
+    // A demo state is a real mid-run moment: stage it, then play on.
+    applyDemo(state, shot);
     state.camera = cameraFor(state.ship);
-    paint(ctx, state);
-    paintHud(hud, state);
-    if (state.cardPayload) showCard(cardRoot, state.cardPayload);
+    if (state.chartOpen) openChart(chart, state);
+    if (state.cardPayload) showBanner(cardRoot, state.cardPayload);
     if (state.ending) showEnd(endRoot, state);
-    return;
   }
   const input = makeInput();
+  // The banner is re-rendered only when a new find lands: rewriting its
+  // DOM every frame would restart its drop-in animation and leave it
+  // invisible at opacity 0.
+  let shownPayload = state.cardPayload || null;
+  const toggleChart = () => {
+    state.chartOpen = !state.chartOpen;
+    if (state.chartOpen) openChart(chart, state);
+    else closeChart(chart);
+  };
+  const chartBtn = document.getElementById('chart-btn');
+  if (chartBtn) chartBtn.addEventListener('click', toggleChart);
   let last = performance.now();
   let acc = 0;
   const frame = (now) => {
@@ -123,19 +144,30 @@ function boot() {
       step(state, input, dt);
       acc -= dt;
     }
+    if (input.chartPressed) {
+      input.chartPressed = false;
+      toggleChart();
+    }
     if (input.restartPressed) {
       input.restartPressed = false;
+      if (state.chartOpen) closeChart(chart);
       state = newRun(seed);
-      hideCard(cardRoot);
+      shownPayload = null;
+      hideBanner(cardRoot);
       endRoot.classList.remove('show');
       endRoot.innerHTML = '';
     }
     paint(ctx, state);
     paintHud(hud, state);
-    if (state.cardPayload && state.time < state.cardUntil) showCard(cardRoot, state.cardPayload);
-    else if (state.cardPayload) {
+    if (state.cardPayload && state.time < state.cardUntil) {
+      if (shownPayload !== state.cardPayload) {
+        shownPayload = state.cardPayload;
+        showBanner(cardRoot, state.cardPayload);
+      }
+    } else if (state.cardPayload) {
       state.cardPayload = null;
-      hideCard(cardRoot);
+      shownPayload = null;
+      hideBanner(cardRoot);
     }
     if (state.ending && !state.endShown) {
       state.endShown = true;

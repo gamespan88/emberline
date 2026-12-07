@@ -27,7 +27,10 @@ export function buildHud(root) {
     <div class="box" id="box-finds"><label>FINDS</label><b class="big"></b><span class="score"></span></div>
     <div class="box" id="box-dim"><label>THE DIMMING TAKES THE BEACON IN</label><b class="big"></b><div class="strip"><i></i></div></div>
     <div class="box" id="box-art"><label>FITTED</label><div class="slots"></div></div>
+    <button id="chart-btn" type="button">CHART [C]</button>
   </div>
+  <div id="objective"></div>
+  <div id="lastfind"></div>
   <div id="log"><h3>SURVEY LOG</h3><ul></ul></div>
   <div id="mapbox"><h3>ASHA CHART</h3><canvas id="minimap" width="440" height="248"></canvas></div>
   <div id="hint"></div>`;
@@ -47,6 +50,8 @@ export function buildHud(root) {
     slots: root.querySelector('#box-art .slots'),
     logList: root.querySelector('#log ul'),
     hint: root.querySelector('#hint'),
+    objective: root.querySelector('#objective'),
+    lastfind: root.querySelector('#lastfind'),
     minimap: root.querySelector('#minimap').getContext('2d'),
   };
 }
@@ -77,6 +82,10 @@ export function paintHud(hud, state) {
     const extra = id === 'glide' && ship.glideLeft > 0 ? ` ${Math.ceil(ship.glideLeft)}s` : '';
     return `<span class="slot ${on ? 'on' : ''}" title="${ARTIFACTS[id].name}">${ARTIFACTS[id].short}${extra}</span>`;
   }).join('');
+  hud.objective.textContent = state.cores >= 3
+    ? 'ALL 3 EMBER CORES ABOARD — RETURN TO THE HOME BEACON'
+    : `FIND 3 EMBER CORES · ${state.cores}/3 — RETURN TO THE BEACON`;
+  hud.lastfind.textContent = state.lastFind ? `LAST FIND — ${state.lastFind}` : '';
   const rows = state.log.slice(0, 6).map((e) =>
     `<li class="${KIND_CLASS[e.kind] || 'k-sys'}"><span class="lt">${fmtT(e.t)}</span> <b>${e.world}</b> — ${e.text}</li>`).join('');
   hud.logList.innerHTML = rows;
@@ -100,6 +109,11 @@ function paintMinimap(mm, state) {
   }
   mm.fillStyle = 'rgba(150,150,150,0.3)';
   mm.fillRect(BELT.x0 * sx, 0, (BELT.x1 - BELT.x0) * sx, H);
+  for (const c of state.caches || []) {
+    if (c.taken) continue;
+    mm.fillStyle = c.kind === 'fuel' ? '#ffc966' : '#8fd8ff';
+    mm.fillRect(c.x * sx - 1.5, c.y * sy - 1.5, 3, 3);
+  }
   for (const w of state.worlds) {
     const x = w.x * sx, y = w.y * sy;
     if (w.lost) {

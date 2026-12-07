@@ -6,12 +6,13 @@ export function makeInput() {
   const keys = new Set();
   const input = {
     turn: 0, fwd: false, back: false, left: false, right: false,
-    glidePressed: false, restartPressed: false,
+    glidePressed: false, restartPressed: false, chartPressed: false,
   };
   const down = (e) => {
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(e.key)) e.preventDefault();
     if (e.key === 'f' || e.key === 'F') input.glidePressed = true;
     if (e.key === 'r' || e.key === 'R') input.restartPressed = true;
+    if ((e.key === 'c' || e.key === 'C') && !e.repeat) input.chartPressed = true;
     keys.add(e.key.toLowerCase());
     sync();
   };

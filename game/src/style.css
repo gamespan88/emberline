@@ -13,11 +13,41 @@ canvas#sky { display: block; }
 
 /* --- top readout bar --- */
 #topbar {
-  position: absolute; top: 0; left: 0; right: 0; height: 58px;
+  position: absolute; top: 0; left: 0; right: 0; height: 64px;
   display: flex; gap: 8px; padding: 8px 10px;
   background: rgba(7, 12, 17, 0.88);
   border-bottom: 1px solid rgba(255, 179, 71, 0.55);
 }
+#chart-btn {
+  align-self: center; font-family: inherit; font-size: 12px; letter-spacing: 0.12em;
+  padding: 9px 14px; border: 1px solid rgba(255, 179, 71, 0.6);
+  background: rgba(10, 16, 22, 0.8); color: #ffe2ae; cursor: pointer;
+}
+#chart-btn:hover { background: rgba(255, 179, 71, 0.18); }
+
+/* --- objective + last find --- */
+#objective {
+  position: absolute; top: 64px; left: 0; right: 0; text-align: center;
+  font-size: 16px; font-weight: 700; letter-spacing: 0.12em; color: #ffd9a0;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85); padding: 4px 0; pointer-events: none;
+  background: linear-gradient(rgba(7, 12, 17, 0.7), rgba(7, 12, 17, 0));
+}
+#lastfind {
+  position: absolute; top: 96px; left: 10px; font-size: 12px; letter-spacing: 0.08em;
+  color: #a9f2e6; text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85); pointer-events: none;
+}
+
+/* --- chart mode overlay --- */
+#chart {
+  position: absolute; inset: 0; display: none; flex-direction: column;
+  align-items: center; justify-content: center; gap: 10px;
+  background: rgba(3, 5, 9, 0.98); z-index: 30;
+}
+#chart.show { display: flex; }
+.chart-head { display: flex; justify-content: space-between; width: 1120px; font-size: 15px; font-weight: 700; letter-spacing: 0.12em; color: #ffb347; }
+.chart-sub { color: #9db4c4; font-size: 11px; font-weight: 400; }
+#chartmap { display: block; border: 1px solid rgba(255, 179, 71, 0.5); }
+.chart-foot { display: flex; justify-content: space-between; width: 1120px; font-size: 11.5px; letter-spacing: 0.08em; color: #9db4c4; }
 .box {
   border: 1px solid rgba(255, 179, 71, 0.4);
   background: rgba(10, 16, 22, 0.8);
@@ -26,8 +56,8 @@ canvas#sky { display: block; }
 }
 .box label { font-size: 11px; letter-spacing: 0.14em; color: #a9bfcd; }
 .box b { font-size: 15px; color: #ffe2ae; }
-.box .big { font-size: 19px; }
-.box .bar { height: 8px; background: #1b2833; margin: 3px 0; width: 128px; }
+.box .big { font-size: 22px; }
+.box .bar { height: 14px; background: #1b2833; margin: 3px 0; width: 128px; }
 .box .bar i { display: block; height: 100%; background: #ffc966; transition: width 0.2s; }
 #box-hull .bar i { background: #57d7c4; }
 #box-cores .cores { font-size: 20px; letter-spacing: 0.3em; color: #43545f; }
@@ -84,8 +114,9 @@ body.frozen .box.alarm { animation: none; }
 }
 #titlebar::first-letter { color: #ffb347; }
 
-/* --- discovery card --- */
-#card { position: absolute; top: 74px; left: 50%; transform: translateX(-50%); width: 560px; pointer-events: none; }
+/* --- discovery card / banner --- */
+#card { position: absolute; top: 112px; left: 50%; transform: translateX(-50%); width: 620px; pointer-events: none; }
+#card .card.banner h2 { font-size: 30px; }
 #card .card {
   background: rgba(8, 13, 19, 0.95);
   border: 1px solid #ffb347; border-top-width: 4px;
